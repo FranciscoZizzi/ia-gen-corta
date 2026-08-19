@@ -46,3 +46,41 @@ describe('sembrado de los links heredados', () => {
     assert.equal((await db.buscar('a3k')).clicks, 43, 'no debe pisar clicks reales');
   });
 });
+
+// El sembrado en producción no puede correrse a mano: la plataforma no da
+// shell y DATABASE_URL no es legible desde afuera. Se hace al arrancar.
+describe('sembrado automatico al arrancar', () => {
+  const { sembrarSiCorresponde } = require('../src/seed');
+
+  test('no siembra si SEED_ON_BOOT no esta activado', async () => {
+    const db = crearAlmacenamientoEnMemoria();
+    await db.init();
+
+    const resultado = await sembrarSiCorresponde(db, {});
+
+    assert.equal(resultado, null);
+    assert.equal(await db.contar(), 0);
+  });
+
+  test('siembra cuando SEED_ON_BOOT es "true"', async () => {
+    const db = crearAlmacenamientoEnMemoria();
+    await db.init();
+
+    const resultado = await sembrarSiCorresponde(db, { SEED_ON_BOOT: 'true' });
+
+    assert.equal(resultado.insertados, 8);
+    assert.equal(await db.contar(), 8);
+  });
+
+  // Queda prendido entre deploys: cada arranque posterior no debe duplicar.
+  test('arrancar dos veces con la variable prendida no duplica', async () => {
+    const db = crearAlmacenamientoEnMemoria();
+    await db.init();
+
+    await sembrarSiCorresponde(db, { SEED_ON_BOOT: 'true' });
+    const segunda = await sembrarSiCorresponde(db, { SEED_ON_BOOT: 'true' });
+
+    assert.equal(segunda.insertados, 0);
+    assert.equal(await db.contar(), 8);
+  });
+});
