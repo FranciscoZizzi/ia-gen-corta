@@ -71,6 +71,10 @@ scripts/seed.js         `npm run seed`.
 |----------------|-----------|---------|-------------------------------------|
 | `PORT`         | no        | `3000`  | Puerto HTTP. La plataforma lo fija. |
 | `DATABASE_URL` | en prod   | —       | Conexión a Postgres.                |
+| `SEED_ON_BOOT` | no        | —       | En `true`, carga los links históricos al arrancar. |
+
+`SEED_ON_BOOT` existe porque la plataforma de deploy no da shell donde correr
+`npm run seed`. Es idempotente: dejarla prendida no duplica nada.
 
 `DATABASE_URL` es una credencial: vive en las variables de entorno de la
 plataforma. No en el código, no en un `.txt`, no en el repositorio.

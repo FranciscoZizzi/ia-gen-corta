@@ -40,4 +40,18 @@ async function sembrar(almacenamiento) {
   return { insertados, omitidos };
 }
 
-module.exports = { sembrar, LINKS_HEREDADOS };
+/**
+ * Siembra sólo si SEED_ON_BOOT está activado.
+ *
+ * En producción no hay shell donde correr `npm run seed`, así que la carga
+ * inicial ocurre al arrancar. Es opt-in a propósito: sembrar en cada boot sin
+ * pedirlo sorprende a cualquiera que borre un link a mano.
+ *
+ * @returns {Promise<{insertados:number, omitidos:number}|null>} null si no correspondía
+ */
+async function sembrarSiCorresponde(almacenamiento, env = process.env) {
+  if (env.SEED_ON_BOOT !== 'true') return null;
+  return sembrar(almacenamiento);
+}
+
+module.exports = { sembrar, sembrarSiCorresponde, LINKS_HEREDADOS };
