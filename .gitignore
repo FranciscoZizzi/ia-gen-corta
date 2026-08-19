@@ -1,0 +1,23 @@
+# Dependencies — regenerable from package-lock.json
+node_modules/
+
+# Environment / secrets. Never commit real values.
+.env
+.env.*
+!.env.example
+
+# Local runtime data (the file-backed store used in development)
+data/
+
+# Logs and OS/editor noise
+*.log
+npm-debug.log*
+.DS_Store
+.idea/
+.vscode/
+
+# Assignment brief — not part of the product
+MISSION.md
+
+# Agent tooling scratch
+.atl/
