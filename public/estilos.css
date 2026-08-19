@@ -79,3 +79,22 @@ button:hover { background: #b5161f; }
 .pie { margin-top: 28px; font-size: 0.9rem; }
 
 .pie a { color: #6b6560; }
+
+.mensaje {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fdeced;
+  color: #8c1119;
+  font-size: 0.95rem;
+}
+
+.destino { margin-top: 16px; text-align: left; }
+
+.destino .etiqueta { display: block; margin-bottom: 4px; }
+
+.destino a {
+  color: #da1b2e;
+  word-break: break-all;
+  font-size: 0.95rem;
+}

@@ -17,10 +17,13 @@
       <button type="submit">Acortar</button>
     </form>
 
+    <p id="error" class="mensaje oculto" role="alert"></p>
+
     <div id="resultado" class="oculto">
       <p>Tu link corto:</p>
       <a id="link-corto" href="#" target="_blank"></a>
       <button id="copiar" type="button">Copiar</button>
+      <p class="pie"><a id="ver-stats" href="stats.html">Ver sus estadísticas</a></p>
     </div>
 
     <p class="pie"><a href="stats.html">Ver estadísticas de un link</a></p>
@@ -30,20 +33,41 @@
     const form = document.getElementById('form');
     const resultado = document.getElementById('resultado');
     const linkCorto = document.getElementById('link-corto');
+    const statsCorto = document.getElementById('ver-stats');
+    const error = document.getElementById('error');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const url = document.getElementById('url').value;
-      const res = await fetch('/api/links', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url })
-      });
-      const data = await res.json();
-      const corta = window.location.origin + data.corta;
-      linkCorto.textContent = corta;
-      linkCorto.href = corta;
-      resultado.classList.remove('oculto');
+      error.classList.add('oculto');
+
+      try {
+        const res = await fetch('/api/links', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+
+        // El backend rechaza URLs inválidas: mostrar el motivo, no fallar mudo.
+        if (!res.ok) {
+          error.textContent = data.error || 'No se pudo acortar la URL.';
+          error.classList.remove('oculto');
+          resultado.classList.add('oculto');
+          return;
+        }
+
+        // `corta` es relativa a propósito: funciona igual en localhost y en
+        // producción, sin configurar el dominio en ningún lado.
+        const corta = window.location.origin + data.corta;
+        linkCorto.textContent = corta;
+        linkCorto.href = corta;
+        statsCorto.href = 'stats.html?codigo=' + encodeURIComponent(data.codigo);
+        resultado.classList.remove('oculto');
+      } catch {
+        error.textContent = 'No se pudo contactar al servidor.';
+        error.classList.remove('oculto');
+      }
     });
 
     document.getElementById('copiar').addEventListener('click', () => {

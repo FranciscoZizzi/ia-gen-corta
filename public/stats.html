@@ -12,18 +12,94 @@
     <p class="sub">Consultá los números de un link corto</p>
 
     <form id="form-stats">
-      <input type="text" id="codigo" placeholder="ej: a3k" required>
+      <input type="text" id="codigo" placeholder="ej: a3k" required autocomplete="off">
       <button type="submit">Buscar</button>
     </form>
 
-    <!-- maqueta: datos de mentira, falta conectar con el server -->
-    <div class="stats">
-      <div class="stat"><span class="numero">123</span><span class="etiqueta">clicks</span></div>
-      <div class="stat"><span class="numero">-</span><span class="etiqueta">URL original</span></div>
-      <div class="stat"><span class="numero">-</span><span class="etiqueta">creado el</span></div>
+    <p id="mensaje" class="mensaje oculto" role="status"></p>
+
+    <div id="resultado" class="oculto">
+      <div class="stats">
+        <div class="stat">
+          <span class="numero" id="clicks">-</span>
+          <span class="etiqueta">clicks</span>
+        </div>
+        <div class="stat">
+          <span class="numero" id="creado">-</span>
+          <span class="etiqueta">creado el</span>
+        </div>
+      </div>
+      <p class="destino">
+        <span class="etiqueta">URL original</span>
+        <a id="url" href="#" target="_blank" rel="noopener noreferrer"></a>
+      </p>
     </div>
 
     <p class="pie"><a href="index.html">Volver a acortar</a></p>
   </main>
+
+  <script>
+    const form = document.getElementById('form-stats');
+    const entrada = document.getElementById('codigo');
+    const resultado = document.getElementById('resultado');
+    const mensaje = document.getElementById('mensaje');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // El código va en la ruta: encodeURIComponent evita que un "/" o un "?"
+      // tipeado por el usuario rompa la URL de la request.
+      const codigo = entrada.value.trim();
+      if (!codigo) return;
+
+      ocultar(resultado);
+      mostrarMensaje('Buscando...');
+
+      try {
+        const res = await fetch(`/api/links/${encodeURIComponent(codigo)}/stats`);
+
+        if (res.status === 404) {
+          return mostrarMensaje(`No existe ningún link con el código "${codigo}".`);
+        }
+        if (!res.ok) {
+          return mostrarMensaje('No se pudieron obtener las estadísticas. Probá de nuevo.');
+        }
+
+        pintar(await res.json());
+      } catch {
+        mostrarMensaje('No se pudo contactar al servidor.');
+      }
+    });
+
+    function pintar(link) {
+      document.getElementById('clicks').textContent = link.clicks;
+      document.getElementById('creado').textContent =
+        new Date(link.creado).toLocaleDateString('es-AR', {
+          day: '2-digit', month: '2-digit', year: 'numeric'
+        });
+
+      const url = document.getElementById('url');
+      url.textContent = link.url;
+      url.href = link.url;
+
+      ocultar(mensaje);
+      mostrar(resultado);
+    }
+
+    function mostrarMensaje(texto) {
+      mensaje.textContent = texto;
+      mostrar(mensaje);
+    }
+
+    const mostrar = (el) => el.classList.remove('oculto');
+    const ocultar = (el) => el.classList.add('oculto');
+
+    // Permite compartir un link directo: stats.html?codigo=a3k
+    const inicial = new URLSearchParams(location.search).get('codigo');
+    if (inicial) {
+      entrada.value = inicial;
+      form.requestSubmit();
+    }
+  </script>
 </body>
 </html>
